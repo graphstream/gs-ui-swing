@@ -276,7 +276,12 @@ class SwingTextBox extends TextBox {
 	double padx;
 	double pady;
 	
+	/** Layout of the first non-empty line, gives the font metrics; null if there is no text. */
 	TextLayout text ;
+	/** One layout per line of the text, null for empty lines. */
+	TextLayout[] lines ;
+	/** Distance between the baselines of two consecutive lines. */
+	double lineHeight ;
 	Rectangle2D bounds ;
 	
 	public SwingTextBox(Font font, Color textColor, Color bgColor, boolean rounded, double padx, double pady) {
@@ -303,8 +308,7 @@ class SwingTextBox extends TextBox {
 				// transform, we use a predefined default font render context initialized
 				// with an identity transform here.
 				this.textData = text ;
-				this.text   = new TextLayout(text, font, TextBox.defaultFontRenderContext);
-				this.bounds = this.text.getBounds();
+				layoutLines(text);
 			}
 			else {
 				this.textData = null ;
@@ -314,6 +318,56 @@ class SwingTextBox extends TextBox {
 		}
 	}
 	
+	/**
+	 * Lays out each line of the text ("\n" separated). The baseline of the last
+	 * line is the reference: previous lines are stacked above it, so a single line
+	 * label is laid out exactly as before and the block grows upward.
+	 */
+	private void layoutLines(String text) {
+		String[] lineTexts = text.split("\\r?\\n");
+		this.lines = new TextLayout[lineTexts.length];
+		this.text = null;
+
+		for (int i = 0; i < lineTexts.length; i++) {
+			if (!lineTexts[i].isEmpty()) {
+				lines[i] = new TextLayout(lineTexts[i], font, TextBox.defaultFontRenderContext);
+				if (this.text == null)
+					this.text = lines[i];
+			}
+		}
+
+		if (this.text == null) { // Only line breaks.
+			this.lines = null;
+			this.lineHeight = 0;
+			this.bounds = new Rectangle2D.Double(0, 0, 0, 0);
+			return;
+		}
+
+		this.lineHeight = this.text.getAscent() + this.text.getDescent() + this.text.getLeading();
+		this.bounds = null;
+
+		for (int i = 0; i < lines.length; i++) {
+			if (lines[i] != null) {
+				Rectangle2D b = lines[i].getBounds();
+				b.setRect(b.getX(), b.getY() - baselineShift(i), b.getWidth(), b.getHeight());
+				if (bounds == null)
+					bounds = b;
+				else
+					bounds.add(b);
+			}
+		}
+	}
+
+	/** Distance between the baseline of line i and the baseline of the last line. */
+	private double baselineShift(int i) {
+		return (lines.length - 1 - i) * lineHeight;
+	}
+
+	/** Number of lines of the text, 0 if there is no text. */
+	int getLineCount() {
+		return lines == null ? 0 : lines.length;
+	}
+
 	@Override
 	public String getText() {
 		return textData;
@@ -340,9 +394,10 @@ class SwingTextBox extends TextBox {
 			return 0 ;
 	}
 	
+	/** Ascent of the whole text block, above the baseline of its last line. */
 	public double getAscent() {
 		if ( text != null ) 
-			return text.getAscent() ;
+			return text.getAscent() + baselineShift(0) ;
 		else
 			return 0 ;
 	}
@@ -364,7 +419,10 @@ class SwingTextBox extends TextBox {
 				}
 			}
 			g.setColor(textColor);
-			text.draw(g, (float)xLeft, (float)yBottom);
+			for (int i = 0; i < lines.length; i++) {
+				if (lines[i] != null)
+					lines[i].draw(g, (float)xLeft, (float)(yBottom - baselineShift(i)));
+			}
 		}
 	}
 }
