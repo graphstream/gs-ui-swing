@@ -1,6 +1,6 @@
 # GraphStream -- Swing Viewer
 
-[![Build Status](https://travis-ci.org/graphstream/gs-ui-swing.svg?branch=master)](https://travis-ci.org/graphstream/gs-ui-swing)
+[![CI](https://github.com/graphstream/gs-ui-swing/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/graphstream/gs-ui-swing/actions/workflows/ci.yml)
 
 The GraphStream project is a java library that provides an API to model, analyze and visualize graphs and dynamic graphs.
 
@@ -17,6 +17,8 @@ This renderer supports almost all of the CSS properties defined in the [GraphStr
 We are interested in any suggestion to improve this renderer, and your use cases could be of great help for us in developing this project. If you like and use this project, this could be a good contribution.
 
 ## Install UI
+
+**Requirements:** GraphStream 2.1 and later require **Java 11** or newer. Version 2.0 still runs on Java 8.
 
 `gs-ui-swing` is a plugin to the  `gs-core` main project. 
 
