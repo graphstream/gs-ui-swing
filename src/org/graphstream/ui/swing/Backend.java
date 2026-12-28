@@ -32,6 +32,7 @@
 package org.graphstream.ui.swing;
 
 import java.awt.Container;
+import java.awt.geom.AffineTransform;
 import java.awt.Graphics2D;
 
 import org.graphstream.ui.graphicGraph.StyleGroup;
@@ -63,4 +64,17 @@ public interface Backend extends org.graphstream.ui.view.camera.Backend {
      * argument to open(), the back-end is free to create a new surface
      * as it sees fit. */
     Container drawingSurface();
+
+    /**
+     * The transform to draw in pixels: the positions given by
+     * {@link #transform(double, double, double)} are in this space (logical
+     * pixels of the drawing surface, as mouse events). It is the transform of
+     * the Graphics2D at the start of the frame, which includes the scale of high
+     * density screens and the position of the component in the window.
+     *
+     * @return a new transform
+     */
+    default AffineTransform pixelTransform() {
+        return new AffineTransform();
+    }
 }	

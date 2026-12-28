@@ -114,11 +114,11 @@ public class OrientableRectangularAreaShape extends RectangularAreaShape {
  		
  		if (oriented) {
 	 		AffineTransform Tx = g.getTransform();
-	 		AffineTransform Tr = new java.awt.geom.AffineTransform();
+	 		AffineTransform Tr = bck.pixelTransform();
 	 		Tr.translate( p.x, p.y );								// 3. Position the image at its position in the graph.
 	 		Tr.rotate( angle );										// 2. Rotate the image from its center.
 	 		Tr.translate( -w/2, -h/2 );								// 1. Position in center of the image.
-	 		g.setTransform( Tr );									// An identity matrix.
+	 		g.setTransform( Tr );									// Drawing in pixels.
 	 		strokable.stroke(g, theShape());
 	 		fillable.fill(g, theShape(), camera);
 	 		g.setTransform( Tx );									// Restore the original transform
@@ -138,11 +138,11 @@ public class OrientableRectangularAreaShape extends RectangularAreaShape {
  		
  		if (oriented) {
 	 		AffineTransform Tx = g.getTransform();
-	 		AffineTransform Tr = new java.awt.geom.AffineTransform();
+	 		AffineTransform Tr = bck.pixelTransform();
 	 		Tr.translate( p.x, p.y );								// 3. Position the image at its position in the graph.
 	 		Tr.rotate( angle );										// 2. Rotate the image from its center.
 	 		Tr.translate( -w/2, -h/2 );								// 1. Position in center of the image.
-	 		g.setTransform( Tr );									// An identity matrix.
+	 		g.setTransform( Tr );									// Drawing in pixels.
  			shadowable.cast(g, theShape());
 	 		g.setTransform( Tx );									// Restore the original transform
  		} else {
