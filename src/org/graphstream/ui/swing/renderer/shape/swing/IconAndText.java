@@ -301,7 +301,15 @@ class SwingTextBox extends TextBox {
 	/** Changes the text and compute its bounds. This method tries to avoid recomputing bounds
 	 *  if the text does not really changed. */
 	public void setText(String text, Backend backend) {
-		if(text != null && text.length() > 0) {
+		if (text == null || text.isEmpty()) {
+			// No label (any more).
+			this.textData = null ;
+			this.text = null ;
+			this.lines = null ;
+			this.lineHeight = 0 ;
+			this.bounds = new Rectangle2D.Double(0, 0, 0, 0);
+		}
+		else {
 			if (!text.equals(textData)) {
 				// As the text is not rendered using the default affine transform, but using
 				// the identity transform, and as the FontRenderContext uses the current
