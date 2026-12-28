@@ -65,13 +65,24 @@ public class SwingFileSinkImages extends FileSinkImages {
 		return renderer.getCamera();
 	}
 
+	/**
+	 * The image is created by begin(), writeAll() or a change of resolution or
+	 * output type: create it if an image is requested before any of these.
+	 */
+	private void ensureImage() {
+		if (image == null || g2d == null)
+			initImage();
+	}
+
 	@Override
 	protected void render() {
+		ensureImage();
 		renderer.render(g2d, 0, 0, resolution.getWidth(), resolution.getHeight());
 	}
 
 	@Override
 	protected BufferedImage getRenderedImage() {
+		ensureImage();
 		return image;
 	}
 
@@ -83,6 +94,7 @@ public class SwingFileSinkImages extends FileSinkImages {
 
 	@Override
 	protected void clearImage(int color) {
+		ensureImage();
 		for (int x = 0; x < image.getWidth(); x++)
 			for (int y = 0; y < image.getHeight(); y++)
 				image.setRGB(x, y, color);
