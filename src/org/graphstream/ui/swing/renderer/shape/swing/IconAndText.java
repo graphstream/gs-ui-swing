@@ -302,18 +302,13 @@ class SwingTextBox extends TextBox {
 	 *  if the text does not really changed. */
 	public void setText(String text, Backend backend) {
 		if(text != null && text.length() > 0) {
-			if (textData != text || !textData.equals(text)) {
+			if (!text.equals(textData)) {
 				// As the text is not rendered using the default affine transform, but using
 				// the identity transform, and as the FontRenderContext uses the current
 				// transform, we use a predefined default font render context initialized
 				// with an identity transform here.
 				this.textData = text ;
 				layoutLines(text);
-			}
-			else {
-				this.textData = null ;
-				this.text = null ;
-				this.bounds = new Rectangle2D.Double(0, 0, 0, 0);
 			}
 		}
 	}
