@@ -113,7 +113,7 @@ abstract class PxShapeDecor extends ShapeDecor {
 		Point3 p  = camera.transformGuToPx( x, y, 0 );
 		AffineTransform Tx = g.getTransform();
 
-		g.setTransform( new AffineTransform() );
+		g.setTransform( backend.pixelTransform() );
 
 		p = positionPx.apply(backend, p, iconAndText, angle);
 		iconAndText.render(backend, camera, p.x, p.y );

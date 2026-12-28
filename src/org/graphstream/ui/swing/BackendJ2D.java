@@ -77,6 +77,13 @@ public class BackendJ2D implements Backend {
 	private Stack<AffineTransform> matrixStack ;
 	private AffineTransform Tx ;
 	private AffineTransform xT ;
+	/**
+	 * Transform of the Graphics2D at the start of the frame, set by Swing: scale
+	 * of high density screens and position of the component in the window.
+	 */
+	private AffineTransform base = new AffineTransform();
+	/** The camera transform alone (Tx without base), from graph units to pixels. */
+	private AffineTransform pxTx = new AffineTransform();
 	private Point2D dummyPoint = new Point2D.Double();
 	
 	public BackendJ2D() {
@@ -105,13 +112,16 @@ public class BackendJ2D implements Backend {
 	public void prepareNewFrame(Graphics2D g) {
 		this.g2 = g ;
 		Tx = g2.getTransform();
+		base = g2.getTransform();
+		pxTx = new AffineTransform();
+		xT = new AffineTransform();
 		matrixStack.clear();
 	}
 
 	@Override
 	public Point3 transform(double x, double y, double z) {
 		dummyPoint.setLocation(x, y);
-		Tx.transform(dummyPoint, dummyPoint);
+		pxTx.transform(dummyPoint, dummyPoint);
 		return new Point3(dummyPoint.getX(), dummyPoint.getY(), 0);
 	}
 
@@ -125,7 +135,7 @@ public class BackendJ2D implements Backend {
 	@Override
 	public Point3 transform(Point3 p) {
 		dummyPoint.setLocation(p.x, p.y);
-		Tx.transform(dummyPoint, dummyPoint);
+		pxTx.transform(dummyPoint, dummyPoint);
 		p.set(dummyPoint.getX(), dummyPoint.getY(), 0);
 		return p;
 	}
@@ -174,7 +184,11 @@ public class BackendJ2D implements Backend {
 
 	private void computeInverse() {
 		try {
-			xT = new AffineTransform(Tx);
+			// Positions in pixels are relative to the base transform, i.e. in the
+			// coordinates of the mouse, not in device pixels.
+			pxTx = base.createInverse();
+			pxTx.concatenate(Tx);
+			xT = new AffineTransform(pxTx);
 			xT.invert();
 		}
 		catch (NoninvertibleTransformException e) {
@@ -215,6 +229,11 @@ public class BackendJ2D implements Backend {
 			g2.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING,     RenderingHints.VALUE_COLOR_RENDER_SPEED);
 			g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_SPEED);
 		}
+	}
+
+	@Override
+	public AffineTransform pixelTransform() {
+		return new AffineTransform(base);
 	}
 
 	@Override

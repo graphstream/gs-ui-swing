@@ -161,7 +161,7 @@ public class ImageOnEdge extends AreaOnConnectorShape {
  			AffineTransform Tx = g.getTransform();
  			AffineTransform Tr = new AffineTransform();
  			
- 			g.setTransform( Tr );										// An identity matrix.
+ 			g.setTransform( bck.pixelTransform() );						// Drawing in pixels.
  			Tr.translate( p.x, p.y );									// 3. Position the image at its position in the graph.
  			Tr.rotate( angle );											// 2. Rotate the image from its center.
  			Tr.translate( -image.getWidth()/2, -image.getHeight()/2 );	// 1. Position in center of the image.
