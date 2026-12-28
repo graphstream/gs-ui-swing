@@ -106,8 +106,15 @@ public class DefaultMouseManager implements MouseInputListener, MouseManager {
 		}
 	}
 
+	/**
+	 * Was the element being pressed already frozen ("layout.frozen") before the
+	 * press? It is then left frozen when released.
+	 */
+	protected boolean elementWasFrozen;
+
 	protected void mouseButtonPressOnElement(GraphicElement element,
 											 MouseEvent event) {
+		elementWasFrozen = element.hasAttribute("layout.frozen");
 		view.freezeElement(element, true);
 		if (event.getButton() == 3) {
 			element.setAttribute("ui.selected");
@@ -122,7 +129,9 @@ public class DefaultMouseManager implements MouseInputListener, MouseManager {
 
 	protected void mouseButtonReleaseOffElement(GraphicElement element,
 												MouseEvent event) {
-		view.freezeElement(element, false);
+		// Only unfreeze what the press froze: keep the nodes the user froze.
+		if (!elementWasFrozen)
+			view.freezeElement(element, false);
 		if (event.getButton() != 3) {
 			element.removeAttribute("ui.clicked");
 		} else {
