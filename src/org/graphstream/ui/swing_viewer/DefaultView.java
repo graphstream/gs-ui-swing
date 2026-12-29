@@ -36,6 +36,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
+import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
@@ -135,6 +136,31 @@ public class DefaultView extends ViewPanel implements WindowListener, ComponentL
 	protected ShortcutManager shortcuts;
 
 	/**
+	 * Listens to the keys typed when the frame has the focus and passes them to
+	 * the key listeners of this view, so that the current shortcut manager gets
+	 * them, whatever its class and whenever it was set.
+	 */
+	protected final KeyListener frameKeyForwarder = new KeyListener() {
+		@Override
+		public void keyTyped(KeyEvent e) {
+			for (KeyListener l : getKeyListeners())
+				l.keyTyped(e);
+		}
+
+		@Override
+		public void keyPressed(KeyEvent e) {
+			for (KeyListener l : getKeyListeners())
+				l.keyPressed(e);
+		}
+
+		@Override
+		public void keyReleased(KeyEvent e) {
+			for (KeyListener l : getKeyListeners())
+				l.keyReleased(e);
+		}
+	};
+
+	/**
 	 * Manager for events with the mouse.
 	 */
 	protected MouseManager mouseClicks;
@@ -223,7 +249,7 @@ public class DefaultView extends ViewPanel implements WindowListener, ComponentL
 				frame.setVisible(true);
 				frame.addWindowListener(this);
 				frame.addComponentListener(this);
-				frame.addKeyListener((DefaultShortcutManager)shortcuts);
+				frame.addKeyListener(frameKeyForwarder);
 			} else {
 				frame.setVisible(true);
 			}
@@ -231,7 +257,7 @@ public class DefaultView extends ViewPanel implements WindowListener, ComponentL
 			if (frame != null) {
 				frame.removeComponentListener(this);
 				frame.removeWindowListener(this);
-				frame.removeKeyListener((DefaultShortcutManager)shortcuts);
+				frame.removeKeyListener(frameKeyForwarder);
 				frame.remove(this);
 				frame.setVisible(false);
 				frame.dispose();
