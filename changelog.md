@@ -29,3 +29,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `text-offset` and `text-padding` were wrong on the Y axis.
 - Changes of `ui.points` after the first frame were ignored.
 - Setting a label to `null` or an empty text did not clear it.
+- A shortcut manager that does not extend `DefaultShortcutManager` threw
+  `ClassCastException` when the frame was opened or closed, and a shortcut
+  manager set after the frame was opened did not get the keys typed in it
+  (gs-core#326).
